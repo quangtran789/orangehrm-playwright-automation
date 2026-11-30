@@ -7,6 +7,7 @@ export class LoginPage {
     readonly loginButton: Locator;
     readonly errorMessage: Locator;
     readonly requiredMessages: Locator;
+    readonly forgotPasswordLink: Locator;
     
     constructor(page : Page){
         this.page = page;
@@ -15,6 +16,7 @@ export class LoginPage {
         this.loginButton = page.getByRole('button', { name: 'Login' });
         this.errorMessage = page.getByText('Invalid credentials');
         this.requiredMessages = page.getByText('Required');
+        this.forgotPasswordLink = page.getByText('Forgot your password?');
     }
 
     async goto(){
