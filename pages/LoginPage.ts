@@ -8,7 +8,8 @@ export class LoginPage {
     readonly errorMessage: Locator;
     readonly requiredMessages: Locator;
     readonly forgotPasswordLink: Locator;
-    
+    readonly heading: Locator;
+
     constructor(page : Page){
         this.page = page;
         this.usernameInput = page.getByPlaceholder('Username');
@@ -17,6 +18,7 @@ export class LoginPage {
         this.errorMessage = page.getByText('Invalid credentials');
         this.requiredMessages = page.getByText('Required');
         this.forgotPasswordLink = page.getByText('Forgot your password?');
+        this.heading = page.getByRole('heading', { name: 'Login' });
     }
 
     async goto(){
