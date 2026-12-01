@@ -1,6 +1,4 @@
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME!;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD!;
-
+import { ADMIN_USERNAME, ADMIN_PASSWORD } from '../utils/env';
 
 export interface LoginCase {
     id: string;

@@ -13,6 +13,9 @@ export class DashboardPage {
     this.logoutMenuItem = page.getByRole('menuitem', { name: 'Logout' });
   }
 
+  async goto() {
+    await this.page.goto('/web/index.php/dashboard/index');
+  }
   async logout() {
     await this.userDropdown.click();
     await this.logoutMenuItem.click();

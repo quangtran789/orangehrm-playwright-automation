@@ -2,8 +2,9 @@ import { test, expect } from '../fixtures/pages.fixture';
 import { DashboardPage } from '../pages/DashboardPage';
 import { invalidLoginCases, requiredFieldCases } from '../test-data/login-data';
 
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME!;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD!;
+import { ADMIN_USERNAME, ADMIN_PASSWORD } from '../utils/env';
+
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('Login', ()=>{
   test.beforeEach(async ({ loginPage })=>{
