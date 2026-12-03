@@ -1,4 +1,5 @@
 import { type Page, type Locator } from '@playwright/test';
+import { uniqueEmployeeId } from '../utils/data';
 
 export class AddEmployeePage {
     readonly page: Page;
@@ -11,6 +12,14 @@ export class AddEmployeePage {
     readonly successToast: Locator;
     readonly requireMessage: Locator;
     readonly employeeIdInput: Locator;
+    readonly duplicateIdError: Locator;
+    readonly profileImageInput: Locator;
+    readonly profileImage: Locator;
+    
+    readonly createLoginToggle: Locator;
+    readonly usernameInput: Locator;
+    readonly passwordInput: Locator;
+    readonly confirmPasswordInput: Locator;
 
     constructor(page: Page) {
         this.page = page;
@@ -23,19 +32,34 @@ export class AddEmployeePage {
         this.successToast = page.getByText('Successfully Saved');
         this.requireMessage = page.getByText('Required', { exact: true });
         this.employeeIdInput = page.locator('.oxd-input-group').filter({ hasText: 'Employee Id' }).locator('input');
+        this.duplicateIdError = page.getByText('Employee Id already exists');
+        this.profileImageInput = page.locator('input[type="file"]');
+        this.profileImage = page.locator('form').getByAltText('profile picture');
+        this.createLoginToggle = page.locator('.oxd-switch-input');
+        this.usernameInput = page.locator('.oxd-input-group').filter({ hasText:'Username'}).locator('input');
+        this.passwordInput = page.locator('input[type="password"]').nth(0);
+        this.confirmPasswordInput = page.locator('input[type="password"]').nth(1);
     }  
     async goto(){
         await this.page.goto('/web/index.php/pim/addEmployee');
     }
-    async addEmployee(firstName: string, lastName: string, middleName?: string, employeeId?: string) {
+    async addEmployee(firstName: string, lastName: string, middleName?: string,  employeeId: string = uniqueEmployeeId()) {
         await this.firstNameInput.fill(firstName);
         if (middleName) {
             await this.middleNameInput.fill(middleName);
         }
         await this.lastNameInput.fill(lastName);
-        if (employeeId) {
-            await this.employeeIdInput.fill(employeeId);
-        }
+        await this.employeeIdInput.fill(employeeId);
         await this.saveButton.click();
+    }
+    async uploadProfileImage(filePath: string){
+        await this.profileImageInput.setInputFiles(filePath);
+    }
+
+    async fillLoginDetails(username: string, password: string){
+        await this.createLoginToggle.click();
+        await this.usernameInput.fill(username);
+        await this.passwordInput.fill(password);
+        await this.confirmPasswordInput.fill(password);
     }
 }
