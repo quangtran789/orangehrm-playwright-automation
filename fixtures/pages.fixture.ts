@@ -1,10 +1,9 @@
 import { EmployeeListPage } from './../pages/EmployeeListPage';
-import { test as base } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { AddEmployeePage } from '../pages/AddEmployeePage';
 import { PersonalDetailsPage } from '../pages/PersonalDetailsPage';
-
 
 type PageFixtures = {
   loginPage: LoginPage;
@@ -12,9 +11,21 @@ type PageFixtures = {
   addEmployeePage: AddEmployeePage;
   personalDetailsPage: PersonalDetailsPage;
   employeeListPage: EmployeeListPage;
+  guestPage: Page;
 };
 
 export const test = base.extend<PageFixtures>({
+  guestPage: async ({ browser }, use)=>{
+    const context = await browser.newContext({
+      baseURL: process.env.BASE_URL,
+      storageState: {cookies: [], origins: []},
+    });
+    const newPage = await context.newPage();
+    await use(newPage);
+    await context.close();
+  },
+
+
   loginPage: async ({ page }, use) => {
     await use(new LoginPage(page));
   },

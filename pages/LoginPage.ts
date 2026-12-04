@@ -9,6 +9,7 @@ export class LoginPage {
     readonly requiredMessages: Locator;
     readonly forgotPasswordLink: Locator;
     readonly heading: Locator;
+    readonly accountDisabledMessage: Locator;
 
     constructor(page : Page){
         this.page = page;
@@ -19,6 +20,7 @@ export class LoginPage {
         this.requiredMessages = page.getByText('Required');
         this.forgotPasswordLink = page.getByText('Forgot your password?');
         this.heading = page.getByRole('heading', { name: 'Login' });
+        this.accountDisabledMessage = page.getByText('Account disabled');
     }
 
     async goto(){

@@ -1,7 +1,9 @@
 import { AddEmployeePage } from "./../pages/AddEmployeePage";
 import { test, expect } from "../fixtures/pages.fixture";
 import { uniqueEmployeeId } from "../utils/data";
-import path from 'path';
+import path from "path";
+import { LoginPage } from "../pages/LoginPage";
+import { DashboardPage } from "../pages/DashboardPage";
 
 test.describe("PIM - Add Employee", () => {
   test.beforeEach(async ({ addEmployeePage }) => {
@@ -119,27 +121,78 @@ test.describe("PIM - Add Employee", () => {
     await expect(employeeListPage.tableRows).toHaveCount(1);
   });
 
-  test('PIM09: Thêm nhân viên kèm ảnh đại diện hợp lệ', async ({ page, addEmployeePage }) => {
-    const filePath = path.join(__dirname, '../test-data/files/avatar.jpg');
+  test("PIM09: Thêm nhân viên kèm ảnh đại diện hợp lệ", async ({
+    page,
+    addEmployeePage,
+  }) => {
+    const filePath = path.join(__dirname, "../test-data/files/avatar.jpg");
 
     await addEmployeePage.uploadProfileImage(filePath);
-    await expect(addEmployeePage.profileImage).toHaveAttribute('src',/^data:image/);
-    await addEmployeePage.addEmployee(`Auto${Date.now()}`, 'Tester');
+    await expect(addEmployeePage.profileImage).toHaveAttribute(
+      "src",
+      /^data:image/,
+    );
+    await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester");
     await expect(addEmployeePage.successToast).toBeVisible();
     await expect(page).toHaveURL(/viewPersonalDetails/);
-  })
-test('PIM10: Thêm nhân viên kèm tài khoản đăng nhập', async ({ page, addEmployeePage }) => {
-  const username = `user${Date.now()}`;
-  const password = `Pw@${Date.now()}xY`;
+  });
+  test("PIM10: Thêm nhân viên kèm tài khoản đăng nhập", async ({
+    page,
+    addEmployeePage,
+  }) => {
+    const username = `user${Date.now()}`;
+    const password = `Pw@${Date.now()}xY`;
 
-  await addEmployeePage.fillLoginDetails(username, password);        // ① điền tài khoản
-  await addEmployeePage.addEmployee(`Auto${Date.now()}`, 'Tester');  // ② điền tên + BẤM SAVE
-  
-  await expect(addEmployeePage.successToast).toBeVisible();          // ③ kiểm tra
-  await expect(page).toHaveURL(/viewPersonalDetails/);
-});
+    await addEmployeePage.fillLoginDetails(username, password);
+    await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester");
 
-  
+    await expect(addEmployeePage.successToast).toBeVisible();
+    await expect(page).toHaveURL(/viewPersonalDetails/);
+  });
+  test("PIM11: Tài khoản vừa tạo đăng nhập được", async ({
+    page,
+    addEmployeePage,
+    guestPage,
+  }) => {
+    const username = `user${Date.now()}`;
+    const password = `Pw@${Date.now()}xY`;
+
+    await addEmployeePage.fillLoginDetails(username, password);
+    await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester@1234");
+    await expect(addEmployeePage.successToast).toBeVisible();
+    await expect(page).toHaveURL(/viewPersonalDetails/);
+
+    const guestLoginPage = new LoginPage(guestPage);
+    const guestDashboardPage = new DashboardPage(guestPage);
+
+    await guestLoginPage.goto();
+    await guestLoginPage.login(username, password);
+
+    await expect(guestPage).toHaveURL(/dashboard/);
+    await expect(guestDashboardPage.heading).toBeVisible();
+  });
+
+  test("PIM12: Tài khoản trạng thái Disabled không đăng nhập được", async ({
+    page,
+    addEmployeePage,
+    guestPage,
+  }) => {
+    const username = `user${Date.now()}`;
+    const password = `Pw@${Date.now()}xY`;
+
+    await addEmployeePage.fillLoginDetails(username, password, "Disabled");
+    await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester@1234");
+    await expect(addEmployeePage.successToast).toBeVisible();
+    await expect(page).toHaveURL(/viewPersonalDetails/);
+
+    const guestLoginPage = new LoginPage(guestPage);
+    await guestLoginPage.goto();
+    await guestLoginPage.login(username, password);
+
+    await expect(guestLoginPage.accountDisabledMessage).toBeVisible();
+    await expect(guestPage).not.toHaveURL(/dashboard/);
+  });
+
   test("PIM19: Không cho lưu khi Employee Id đã tồn tại", async ({
     page,
     addEmployeePage,

@@ -1,6 +1,7 @@
 import { type Page, type Locator } from '@playwright/test';
 import { uniqueEmployeeId } from '../utils/data';
 
+
 export class AddEmployeePage {
     readonly page: Page;
     readonly heading: Locator;
@@ -20,6 +21,9 @@ export class AddEmployeePage {
     readonly usernameInput: Locator;
     readonly passwordInput: Locator;
     readonly confirmPasswordInput: Locator;
+    readonly disabledRadio: Locator;
+
+    
 
     constructor(page: Page) {
         this.page = page;
@@ -39,6 +43,8 @@ export class AddEmployeePage {
         this.usernameInput = page.locator('.oxd-input-group').filter({ hasText:'Username'}).locator('input');
         this.passwordInput = page.locator('input[type="password"]').nth(0);
         this.confirmPasswordInput = page.locator('input[type="password"]').nth(1);
+        this.disabledRadio = page.getByText('Disabled', {exact: true});
+        
     }  
     async goto(){
         await this.page.goto('/web/index.php/pim/addEmployee');
@@ -56,10 +62,14 @@ export class AddEmployeePage {
         await this.profileImageInput.setInputFiles(filePath);
     }
 
-    async fillLoginDetails(username: string, password: string){
+    async fillLoginDetails(username: string, password: string, status: 'Enabled' | 'Disabled'='Enabled'){
         await this.createLoginToggle.click();
         await this.usernameInput.fill(username);
+        if(status ==='Disabled'){
+            await this.disabledRadio.click();
+        }
         await this.passwordInput.fill(password);
         await this.confirmPasswordInput.fill(password);
     }
+
 }
