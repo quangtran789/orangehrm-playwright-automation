@@ -4,6 +4,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { AddEmployeePage } from '../pages/AddEmployeePage';
 import { PersonalDetailsPage } from '../pages/PersonalDetailsPage';
+import { EmployeeApi } from '../api/EmployeeApi';
 
 type PageFixtures = {
   loginPage: LoginPage;
@@ -12,6 +13,8 @@ type PageFixtures = {
   personalDetailsPage: PersonalDetailsPage;
   employeeListPage: EmployeeListPage;
   guestPage: Page;
+  employeeApi: EmployeeApi,
+  employeesToDelete: number[];
 };
 
 export const test = base.extend<PageFixtures>({
@@ -43,6 +46,16 @@ export const test = base.extend<PageFixtures>({
   },
   employeeListPage: async ({page}, use)=>{
     await use(new EmployeeListPage(page));
+  },
+  employeeApi: async({page}, use)=>{
+    await use(new EmployeeApi(page.request));
+  },
+  employeesToDelete: async({employeeApi}, use)=>{
+    const empNumbers: number[]=[];
+    await use(empNumbers);
+    if(empNumbers.length>0){
+      await employeeApi.delete(empNumbers);
+    }
   }
 });
 

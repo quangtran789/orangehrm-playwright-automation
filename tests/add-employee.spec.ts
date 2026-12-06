@@ -4,6 +4,8 @@ import { uniqueEmployeeId } from "../utils/data";
 import path from "path";
 import { LoginPage } from "../pages/LoginPage";
 import { DashboardPage } from "../pages/DashboardPage";
+import { getEmpNumberFromUrl } from "../utils/data";
+import { requiredNameCases, maxLengthCases } from '../test-data/add-employee-data';
 
 test.describe("PIM - Add Employee", () => {
   test.beforeEach(async ({ addEmployeePage }) => {
@@ -13,6 +15,7 @@ test.describe("PIM - Add Employee", () => {
   test("PIM01: Thêm nhân viên thành công với First Name và Last Name", async ({
     page,
     addEmployeePage,
+    employeesToDelete
   }) => {
     const firstName = `Auto${Date.now()}`;
     const lastName = "Tester";
@@ -20,7 +23,8 @@ test.describe("PIM - Add Employee", () => {
     await addEmployeePage.addEmployee(firstName, lastName);
 
     await expect(addEmployeePage.successToast).toBeVisible();
-    await expect(page).toHaveURL(/viewPersonalDetails/);
+    await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
+    employeesToDelete.push(getEmpNumberFromUrl(page.url()));
     await expect(
       page.getByRole("heading", { name: `${firstName} ${lastName}` }),
     ).toBeVisible();
@@ -38,14 +42,16 @@ test.describe("PIM - Add Employee", () => {
     await expect(addEmployeePage.successToast).toBeVisible();
     await expect(page).toHaveURL(/viewPersonalDetails/);
   });
-  test("PIM03: Hiển thị lỗi Required khi để trống First Name và Last Name", async ({
-    page,
-    addEmployeePage,
-  }) => {
-    await addEmployeePage.saveButton.click();
-    await expect(addEmployeePage.requireMessage).toHaveCount(2);
-    await expect(page).toHaveURL(/addEmployee/);
-  });
+  test.describe('Validation trường bắt buộc', ()=>{
+    for (const data of requiredNameCases){
+      test(`${data.id}:  Hiển thị lỗi Required khi ${data.description}`, async({addEmployeePage, page})=>{
+        await addEmployeePage.addEmployee(data.firstName, data.lastName);
+
+        await expect(addEmployeePage.requireMessage).toHaveCount(data.expectedCount);
+        await expect(page).toHaveURL(/addEmployee/);
+      })
+    }
+  })
   test("PIM04: Employee Id được tự sinh ra khi thêm nhân viên", async ({
     page,
     addEmployeePage,
@@ -192,6 +198,18 @@ test.describe("PIM - Add Employee", () => {
     await expect(guestLoginPage.accountDisabledMessage).toBeVisible();
     await expect(guestPage).not.toHaveURL(/dashboard/);
   });
+
+  test.describe('Validation giới hạn ký tự', ()=>{
+    for(const data of maxLengthCases){
+      test(`${data.id}: Báo lỗi khi ${data.description}`, async({page, addEmployeePage})=>{
+        await addEmployeePage.addEmployee(data.firstName, data.lastName, data.middleName, data.employeeId);
+
+        await expect(page.getByText(data.expectedError)).toBeVisible();
+
+        await expect(page).toHaveURL(/addEmployee/);
+      })
+    }
+  })
 
   test("PIM19: Không cho lưu khi Employee Id đã tồn tại", async ({
     page,
