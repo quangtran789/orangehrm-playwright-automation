@@ -235,4 +235,35 @@ test.describe("PIM - Add Employee", () => {
     await expect(addEmployeePage.duplicateIdError).toBeVisible();
     await expect(page).toHaveURL(/addEmployee/);
   });
+
+  test('PIM21: Báo lỗi khi upload file sai định dạng', async({page, addEmployeePage})=>{
+    await addEmployeePage.uploadProfileImage({
+      name: 'note.txt',
+      mimeType: 'Text/plain',
+      buffer: Buffer.from('day khong phai file anh'),
+    });
+
+    await expect(addEmployeePage.page.getByText('File type not allowed')).toBeVisible();
+    await expect(addEmployeePage.profileImage).not.toHaveAttribute('src', /^data:image/);
+
+  });
+
+  test('PIM22: Báo lỗi khi upload ảnh quá 1MB', async ({page, addEmployeePage})=>{
+    const filePath = path.join(__dirname, '../test-data/files/avatar2.jpg');
+    await addEmployeePage.uploadProfileImage(filePath);
+    await expect(addEmployeePage.page.getByText('Attachment Size Exceeded')).toBeVisible();
+    await expect(page).toHaveURL(/addEmployee/);
+  });
+
+  test('PIM23: Bật Create Login Details thì hiện các ô tài khoản', async({addEmployeePage, page})=>{
+    await expect(addEmployeePage.usernameInput).toBeHidden();
+    await expect(addEmployeePage.passwordInput).toBeHidden();
+
+    await addEmployeePage.createLoginToggle.click();
+
+    await expect(addEmployeePage.usernameInput).toBeVisible();
+    await expect(addEmployeePage.passwordInput).toBeVisible();
+    await expect(addEmployeePage.confirmPasswordInput).toBeVisible();
+    await expect(addEmployeePage.disabledRadio).toBeVisible();
+  })
 });

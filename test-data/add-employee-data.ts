@@ -38,6 +38,13 @@ export const requiredNameCases: RequiredNameCase[] = [
     lastName: "",
     expectedCount: 1,
   },
+  {
+    id: "PIM20",
+    description: "First Name và Last Name chỉ có khoảng trắng",
+    firstName: "   ",
+    lastName: "   ",
+    expectedCount: 2,
+  },
 ];
 
 export const maxLengthCases: MaxLengthCase[] = [

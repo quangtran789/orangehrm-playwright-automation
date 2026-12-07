@@ -1,7 +1,7 @@
 import { type Page, type Locator } from '@playwright/test';
 import { uniqueEmployeeId } from '../utils/data';
 
-
+type UploadFile = string | { name: string; mimeType: string; buffer: Buffer };
 export class AddEmployeePage {
     readonly page: Page;
     readonly heading: Locator;
@@ -58,8 +58,8 @@ export class AddEmployeePage {
         await this.employeeIdInput.fill(employeeId);
         await this.saveButton.click();
     }
-    async uploadProfileImage(filePath: string){
-        await this.profileImageInput.setInputFiles(filePath);
+    async uploadProfileImage(file: UploadFile){
+        await this.profileImageInput.setInputFiles(file);
     }
 
     async fillLoginDetails(username: string, password: string, status: 'Enabled' | 'Disabled'='Enabled'){
@@ -71,5 +71,6 @@ export class AddEmployeePage {
         await this.passwordInput.fill(password);
         await this.confirmPasswordInput.fill(password);
     }
+
 
 }
