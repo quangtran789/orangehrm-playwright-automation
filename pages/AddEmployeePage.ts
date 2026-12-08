@@ -62,14 +62,14 @@ export class AddEmployeePage {
         await this.profileImageInput.setInputFiles(file);
     }
 
-    async fillLoginDetails(username: string, password: string, status: 'Enabled' | 'Disabled'='Enabled'){
+    async fillLoginDetails(username: string, password: string, status: 'Enabled' | 'Disabled'='Enabled', confirmPassword: string= password){
         await this.createLoginToggle.click();
         await this.usernameInput.fill(username);
         if(status ==='Disabled'){
             await this.disabledRadio.click();
         }
         await this.passwordInput.fill(password);
-        await this.confirmPasswordInput.fill(password);
+        await this.confirmPasswordInput.fill(confirmPassword);
     }
 
 

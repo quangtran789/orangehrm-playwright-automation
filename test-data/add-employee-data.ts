@@ -15,6 +15,19 @@ export interface MaxLengthCase {
   employeeId?: string;
   expectedError: string;
 }
+export interface LoginDetailsCase{
+   id: string;
+  description: string;
+  username: string;
+  password: string;
+  confirmPassword?: string;
+  expectedError: string;
+}
+export const loginDetailsCases: LoginDetailsCase[] = [
+  { id: 'PIM25', description: 'Username ngắn hơn 5 ký tự',      username: 'abcd',                password: 'Pw@Strong2026xY',                               expectedError: 'Should be at least 5 characters' },
+  { id: 'PIM27', description: 'Password và Confirm không khớp', username: `user${Date.now()}`,   password: 'Pw@Strong2026xY', confirmPassword: 'Pw@Other2026xY', expectedError: 'Passwords do not match' },
+  { id: 'PIM28', description: 'Password yếu',                   username: `user${Date.now()}`,   password: '1234567',                                       expectedError: 'Should have at least 8 characters' },
+];
 
 export const requiredNameCases: RequiredNameCase[] = [
   {
@@ -45,6 +58,13 @@ export const requiredNameCases: RequiredNameCase[] = [
     lastName: "   ",
     expectedCount: 2,
   },
+  // {
+  //   id: "PIM24",
+  //   description: "Để trống Username và Password",
+  //   firstName: "",
+  //   lastName: "",
+  //   expectedCount: 2,
+  // }
 ];
 
 export const maxLengthCases: MaxLengthCase[] = [

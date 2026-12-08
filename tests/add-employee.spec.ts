@@ -5,7 +5,12 @@ import path from "path";
 import { LoginPage } from "../pages/LoginPage";
 import { DashboardPage } from "../pages/DashboardPage";
 import { getEmpNumberFromUrl } from "../utils/data";
-import { requiredNameCases, maxLengthCases } from '../test-data/add-employee-data';
+import {
+  requiredNameCases,
+  maxLengthCases,
+  loginDetailsCases,
+} from "../test-data/add-employee-data";
+import { ADMIN_USERNAME } from "../utils/env";
 
 test.describe("PIM - Add Employee", () => {
   test.beforeEach(async ({ addEmployeePage }) => {
@@ -15,7 +20,7 @@ test.describe("PIM - Add Employee", () => {
   test("PIM01: Thêm nhân viên thành công với First Name và Last Name", async ({
     page,
     addEmployeePage,
-    employeesToDelete
+    employeesToDelete,
   }) => {
     const firstName = `Auto${Date.now()}`;
     const lastName = "Tester";
@@ -42,16 +47,21 @@ test.describe("PIM - Add Employee", () => {
     await expect(addEmployeePage.successToast).toBeVisible();
     await expect(page).toHaveURL(/viewPersonalDetails/);
   });
-  test.describe('Validation trường bắt buộc', ()=>{
-    for (const data of requiredNameCases){
-      test(`${data.id}:  Hiển thị lỗi Required khi ${data.description}`, async({addEmployeePage, page})=>{
+  test.describe("Validation trường bắt buộc", () => {
+    for (const data of requiredNameCases) {
+      test(`${data.id}:  Hiển thị lỗi Required khi ${data.description}`, async ({
+        addEmployeePage,
+        page,
+      }) => {
         await addEmployeePage.addEmployee(data.firstName, data.lastName);
 
-        await expect(addEmployeePage.requireMessage).toHaveCount(data.expectedCount);
+        await expect(addEmployeePage.requireMessage).toHaveCount(
+          data.expectedCount,
+        );
         await expect(page).toHaveURL(/addEmployee/);
-      })
+      });
     }
-  })
+  });
   test("PIM04: Employee Id được tự sinh ra khi thêm nhân viên", async ({
     page,
     addEmployeePage,
@@ -199,17 +209,25 @@ test.describe("PIM - Add Employee", () => {
     await expect(guestPage).not.toHaveURL(/dashboard/);
   });
 
-  test.describe('Validation giới hạn ký tự', ()=>{
-    for(const data of maxLengthCases){
-      test(`${data.id}: Báo lỗi khi ${data.description}`, async({page, addEmployeePage})=>{
-        await addEmployeePage.addEmployee(data.firstName, data.lastName, data.middleName, data.employeeId);
+  test.describe("Validation giới hạn ký tự", () => {
+    for (const data of maxLengthCases) {
+      test(`${data.id}: Báo lỗi khi ${data.description}`, async ({
+        page,
+        addEmployeePage,
+      }) => {
+        await addEmployeePage.addEmployee(
+          data.firstName,
+          data.lastName,
+          data.middleName,
+          data.employeeId,
+        );
 
         await expect(page.getByText(data.expectedError)).toBeVisible();
 
         await expect(page).toHaveURL(/addEmployee/);
-      })
+      });
     }
-  })
+  });
 
   test("PIM19: Không cho lưu khi Employee Id đã tồn tại", async ({
     page,
@@ -236,26 +254,41 @@ test.describe("PIM - Add Employee", () => {
     await expect(page).toHaveURL(/addEmployee/);
   });
 
-  test('PIM21: Báo lỗi khi upload file sai định dạng', async({page, addEmployeePage})=>{
+  test("PIM21: Báo lỗi khi upload file sai định dạng", async ({
+    page,
+    addEmployeePage,
+  }) => {
     await addEmployeePage.uploadProfileImage({
-      name: 'note.txt',
-      mimeType: 'Text/plain',
-      buffer: Buffer.from('day khong phai file anh'),
+      name: "note.txt",
+      mimeType: "Text/plain",
+      buffer: Buffer.from("day khong phai file anh"),
     });
 
-    await expect(addEmployeePage.page.getByText('File type not allowed')).toBeVisible();
-    await expect(addEmployeePage.profileImage).not.toHaveAttribute('src', /^data:image/);
-
+    await expect(
+      addEmployeePage.page.getByText("File type not allowed"),
+    ).toBeVisible();
+    await expect(addEmployeePage.profileImage).not.toHaveAttribute(
+      "src",
+      /^data:image/,
+    );
   });
 
-  test('PIM22: Báo lỗi khi upload ảnh quá 1MB', async ({page, addEmployeePage})=>{
-    const filePath = path.join(__dirname, '../test-data/files/avatar2.jpg');
+  test("PIM22: Báo lỗi khi upload ảnh quá 1MB", async ({
+    page,
+    addEmployeePage,
+  }) => {
+    const filePath = path.join(__dirname, "../test-data/files/avatar2.jpg");
     await addEmployeePage.uploadProfileImage(filePath);
-    await expect(addEmployeePage.page.getByText('Attachment Size Exceeded')).toBeVisible();
+    await expect(
+      addEmployeePage.page.getByText("Attachment Size Exceeded"),
+    ).toBeVisible();
     await expect(page).toHaveURL(/addEmployee/);
   });
 
-  test('PIM23: Bật Create Login Details thì hiện các ô tài khoản', async({addEmployeePage, page})=>{
+  test("PIM23: Bật Create Login Details thì hiện các ô tài khoản", async ({
+    addEmployeePage,
+    page,
+  }) => {
     await expect(addEmployeePage.usernameInput).toBeHidden();
     await expect(addEmployeePage.passwordInput).toBeHidden();
 
@@ -265,5 +298,84 @@ test.describe("PIM - Add Employee", () => {
     await expect(addEmployeePage.passwordInput).toBeVisible();
     await expect(addEmployeePage.confirmPasswordInput).toBeVisible();
     await expect(addEmployeePage.disabledRadio).toBeVisible();
+  });
+  test(
+    "PIM24: Báo Required khi bật Create Login Details mà để trống Username và Password",
+    {
+      tag: "@bug",
+      annotation: {
+        type: "issue",
+        description:
+          "https://github.com/quangtran789/orangehrm-playwright-automation/issues/1",
+      },
+    },
+    async ({ page, addEmployeePage }) => {
+      test.fail(
+        true,
+        'Known bug #1: Confirm Password báo "Passwords do not match" thay vì "Required" khi để trống',
+      );
+      await addEmployeePage.fillLoginDetails("", "", "Disabled", "");
+      await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester");
+
+      await expect(addEmployeePage.requireMessage).toHaveCount(3);
+      await expect(page).toHaveURL(/addEmployee/);
+    },
+  );
+
+  test.describe("Validation tài khoản đăng nhập", () => {
+    for (const data of loginDetailsCases) {
+      test(`${data.id}:  Báo lỗi khi ${data.description}`, async ({
+        page,
+        addEmployeePage,
+      }) => {
+        await addEmployeePage.fillLoginDetails(
+          data.username,
+          data.password,
+          "Enabled",
+          data.confirmPassword,
+        );
+        await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester");
+
+        await expect(page.getByText(data.expectedError)).toBeVisible();
+        await expect(page).toHaveURL(/addEmployee/);
+      });
+    }
+  });
+  test("PIM26: Báo lỗi khi Username đã tồn tại", async ({
+    page,
+    addEmployeePage,
+  }) => {
+    await addEmployeePage.fillLoginDetails(ADMIN_USERNAME, "Pw@Strong2026xY");
+    await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester@1234");
+
+    await expect(page.getByText("Username already exists")).toBeVisible();
+    await expect(page).toHaveURL(/addEmployee/);
+  });
+  test('PIM29: bấm nút Cancel.', async({page, addEmployeePage, employeeListPage})=>{
+
+    const employeeId = uniqueEmployeeId();
+
+    await addEmployeePage.firstNameInput.fill('Quang');
+    await addEmployeePage.lastNameInput.fill('Tester');
+    await addEmployeePage.employeeIdInput.fill(employeeId);
+    await addEmployeePage.cancelButton.click();
+    await expect(page).toHaveURL(/viewEmployeeList/);
+    await employeeListPage.searchByEmployeeId(employeeId);
+
+    await expect(page.locator('span').filter({hasText:'No Records Found'})).toBeVisible();
+    
+    await expect(employeeListPage.rowByEmployeeId(employeeId)).toHaveCount(0);
+  })
+  test('PIM30: Tên có khoảng trắng đầu và cuối được cắt bỏ khi lưu', async({page,addEmployeePage, personalDetailsPage, employeesToDelete})=>{
+    const trimmedName=`Auto${Date.now()}`;
+    const nameWithSpaces= ` ${trimmedName}   `;
+
+    await addEmployeePage.addEmployee(nameWithSpaces, 'Tester');
+
+    await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
+
+    employeesToDelete.push(getEmpNumberFromUrl(page.url()));
+
+    await expect(personalDetailsPage.firstNameInput).toHaveValue(trimmedName);
   })
 });
