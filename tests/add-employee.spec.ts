@@ -1,4 +1,4 @@
-import { AddEmployeePage } from "./../pages/AddEmployeePage";
+import { AddEmployeePage } from "../pages/AddEmployeePage";
 import { test, expect } from "../fixtures/pages.fixture";
 import { uniqueEmployeeId } from "../utils/data";
 import path from "path";
@@ -351,31 +351,101 @@ test.describe("PIM - Add Employee", () => {
     await expect(page.getByText("Username already exists")).toBeVisible();
     await expect(page).toHaveURL(/addEmployee/);
   });
-  test('PIM29: bấm nút Cancel.', async({page, addEmployeePage, employeeListPage})=>{
-
+  test("PIM29: bấm nút Cancel.", async ({
+    page,
+    addEmployeePage,
+    employeeListPage,
+  }) => {
     const employeeId = uniqueEmployeeId();
 
-    await addEmployeePage.firstNameInput.fill('Quang');
-    await addEmployeePage.lastNameInput.fill('Tester');
+    await addEmployeePage.firstNameInput.fill("Quang");
+    await addEmployeePage.lastNameInput.fill("Tester");
     await addEmployeePage.employeeIdInput.fill(employeeId);
     await addEmployeePage.cancelButton.click();
     await expect(page).toHaveURL(/viewEmployeeList/);
     await employeeListPage.searchByEmployeeId(employeeId);
 
-    await expect(page.locator('span').filter({hasText:'No Records Found'})).toBeVisible();
-    
-    await expect(employeeListPage.rowByEmployeeId(employeeId)).toHaveCount(0);
-  })
-  test('PIM30: Tên có khoảng trắng đầu và cuối được cắt bỏ khi lưu', async({page,addEmployeePage, personalDetailsPage, employeesToDelete})=>{
-    const trimmedName=`Auto${Date.now()}`;
-    const nameWithSpaces= ` ${trimmedName}   `;
+    await expect(
+      page.locator("span").filter({ hasText: "No Records Found" }),
+    ).toBeVisible();
 
-    await addEmployeePage.addEmployee(nameWithSpaces, 'Tester');
+    await expect(employeeListPage.rowByEmployeeId(employeeId)).toHaveCount(0);
+  });
+  test("PIM30: Tên có khoảng trắng đầu và cuối được cắt bỏ khi lưu", async ({
+    page,
+    addEmployeePage,
+    personalDetailsPage,
+    employeesToDelete,
+  }) => {
+    const trimmedName = `Auto${Date.now()}`;
+    const nameWithSpaces = ` ${trimmedName}   `;
+
+    await addEmployeePage.addEmployee(nameWithSpaces, "Tester");
 
     await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
 
     employeesToDelete.push(getEmpNumberFromUrl(page.url()));
 
     await expect(personalDetailsPage.firstNameInput).toHaveValue(trimmedName);
-  })
+  });
+  test("PIM31: Tên nhân viên chứa mã script không bị thực thi (XSS)", async ({
+    page,
+    addEmployeePage,
+    employeeListPage,
+    employeesToDelete,
+  }) => {
+    const xssName = "<img src=x onerror=alert(1)>";
+    const employeeId = uniqueEmployeeId();
+
+    let dialogAppeared = false;
+    page.on("dialog", async (dialog) => {
+      dialogAppeared = true;
+      await dialog.dismiss();
+    });
+    await addEmployeePage.addEmployee(xssName, "Tester", undefined, employeeId);
+    await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
+
+    employeesToDelete.push(getEmpNumberFromUrl(page.url()));
+
+    await employeeListPage.goto();
+    await employeeListPage.searchByEmployeeId(employeeId);
+
+    const employeeRow = employeeListPage.rowByEmployeeId(employeeId);
+    await expect(employeeRow).toBeVisible();
+
+    expect(dialogAppeared).toBe(false);
+
+    await expect(employeeRow).toContainText(xssName);
+  });
+  test("PIM32: Nhân viên ESS không vào được trang Add Employee", async ({
+    page,
+    addEmployeePage,
+    guestPage,
+    employeesToDelete,
+  }) => {
+    const username = `user${Date.now()}`;
+    const password = `Pw@${Date.now()}xY`;
+
+    // Phần 1: Admin tạo nhân viên kèm tài khoản ESS (cửa sổ page)
+    await addEmployeePage.fillLoginDetails(username, password);
+    await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester");
+    await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
+    employeesToDelete.push(getEmpNumberFromUrl(page.url()));
+
+    // Phần 2: Nhân viên đăng nhập (cửa sổ guestPage)
+    const guestLoginPage = new LoginPage(guestPage);
+    const guestDashboardPage = new DashboardPage(guestPage);
+    const guestAddEmployeePage = new AddEmployeePage(guestPage);
+
+    await guestLoginPage.goto();
+    await guestLoginPage.login(username, password);
+    await expect(guestDashboardPage.heading).toBeVisible();
+
+    // Phần 3: Nhân viên gõ thẳng URL trang Add Employee
+    await guestAddEmployeePage.goto();
+
+    // Phần 4: Kiểm tra bị chặn
+    await expect(guestPage.getByText('Credential Required')).toBeVisible();
+await expect(guestAddEmployeePage.heading).toBeHidden();
+  });
 });
