@@ -1,0 +1,20 @@
+services:
+  orangehrm:
+    image: orangehrm/orangehrm:latest
+    ports:
+      - "8080:80"
+    depends_on:
+      - mariadb
+    restart: unless-stopped
+
+  mariadb:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: orangehrm
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  db_data:
