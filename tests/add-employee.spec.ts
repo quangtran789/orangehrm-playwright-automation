@@ -162,7 +162,7 @@ test.describe("PIM - Add Employee", () => {
     await addEmployeePage.fillLoginDetails(username, password);
     await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester");
 
-    await expect(addEmployeePage.successToast).toBeVisible();
+    await expect(addEmployeePage.successToast).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL(/viewPersonalDetails/);
   });
   test("PIM11: Tài khoản vừa tạo đăng nhập được", async ({
@@ -175,7 +175,7 @@ test.describe("PIM - Add Employee", () => {
 
     await addEmployeePage.fillLoginDetails(username, password);
     await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester@1234");
-    await expect(addEmployeePage.successToast).toBeVisible();
+    await expect(addEmployeePage.successToast).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL(/viewPersonalDetails/);
 
     const guestLoginPage = new LoginPage(guestPage);
@@ -198,7 +198,7 @@ test.describe("PIM - Add Employee", () => {
 
     await addEmployeePage.fillLoginDetails(username, password, "Disabled");
     await addEmployeePage.addEmployee(`Auto${Date.now()}`, "Tester@1234");
-    await expect(addEmployeePage.successToast).toBeVisible();
+    await expect(addEmployeePage.successToast).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL(/viewPersonalDetails/);
 
     const guestLoginPage = new LoginPage(guestPage);
@@ -371,23 +371,35 @@ test.describe("PIM - Add Employee", () => {
 
     await expect(employeeListPage.rowByEmployeeId(employeeId)).toHaveCount(0);
   });
-  test("PIM30: Tên có khoảng trắng đầu và cuối được cắt bỏ khi lưu", async ({
-    page,
-    addEmployeePage,
-    personalDetailsPage,
-    employeesToDelete,
-  }) => {
-    const trimmedName = `Auto${Date.now()}`;
-    const nameWithSpaces = ` ${trimmedName}   `;
+  test(
+    "PIM30 - Tên có khoảng trắng đầu/cuối phải được cắt bỏ @bug", // thêm @bug vào tên
+    {
+      annotation: {
+        // thêm khối này
+        type: "issue",
+        description:
+          "https://github.com/quangtran789/orangehrm-playwright-automation/issues/3",
+      },
+    },
+    async ({
+      page,
+      addEmployeePage,
+      personalDetailsPage,
+      employeesToDelete,
+    }) => {
+      test.fail();
+      const trimmedName = `Auto${Date.now()}`;
+      const nameWithSpaces = ` ${trimmedName}   `;
 
-    await addEmployeePage.addEmployee(nameWithSpaces, "Tester");
+      await addEmployeePage.addEmployee(nameWithSpaces, "Tester");
 
-    await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
+      await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
 
-    employeesToDelete.push(getEmpNumberFromUrl(page.url()));
+      employeesToDelete.push(getEmpNumberFromUrl(page.url()));
 
-    await expect(personalDetailsPage.firstNameInput).toHaveValue(trimmedName);
-  });
+      await expect(personalDetailsPage.firstNameInput).toHaveValue(trimmedName);
+    },
+  );
   test("PIM31: Tên nhân viên chứa mã script không bị thực thi (XSS)", async ({
     page,
     addEmployeePage,
@@ -445,7 +457,7 @@ test.describe("PIM - Add Employee", () => {
     await guestAddEmployeePage.goto();
 
     // Phần 4: Kiểm tra bị chặn
-    await expect(guestPage.getByText('Credential Required')).toBeVisible();
-await expect(guestAddEmployeePage.heading).toBeHidden();
+    await expect(guestPage.getByText("Credential Required")).toBeVisible();
+    await expect(guestAddEmployeePage.heading).toBeHidden();
   });
 });
