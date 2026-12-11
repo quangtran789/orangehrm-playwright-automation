@@ -378,7 +378,7 @@ test.describe("PIM - Add Employee", () => {
         // thêm khối này
         type: "issue",
         description:
-          "https://github.com/quangtran789/orangehrm-playwright-automation/issues/3",
+          "https://github.com/quangtran789/orangehrm-playwright-automation/issues/2",
       },
     },
     async ({

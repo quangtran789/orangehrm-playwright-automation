@@ -109,8 +109,9 @@ While writing the tests, I found these bugs in OrangeHRM OS 5.9.1:
 | Issue | Module | Bug | Severity |
 |---|---|---|---|
 | #1 | PIM | Confirm Password shows "Passwords do not match" instead of "Required" when both password fields are empty | Low |
-| #2 | Login | A username with an accent (`admìn`) can log in to the `Admin` account | Medium |
-| #3 | PIM | Employee name is saved with extra spaces at the start and end | Low |
+| #2 | PIM | Employee name is saved with extra spaces at the start and end | Low |
+| #3 | Login | A username with an accent (`admìn`) can log in to the `Admin` account | Medium |
+
  
 These tests are marked with `test.fail()`, so the test report stays green while the bugs are still open.
  
