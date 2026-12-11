@@ -1,5 +1,5 @@
 import { test as setup, expect } from "@playwright/test";
-import { ADMIN_PASSWORD, ADMIN_USERNAME } from "../utils/env";
+import { ADMIN_PASSWORD, ADMIN_USERNAME } from "../../utils/env";
 
 setup("Cài đặt OrangeHRM mới", async ({ page }) => {
   setup.setTimeout(5 * 60 * 1000);

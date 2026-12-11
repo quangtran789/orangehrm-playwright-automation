@@ -1,16 +1,16 @@
-import { AddEmployeePage } from "../pages/AddEmployeePage";
-import { test, expect } from "../fixtures/pages.fixture";
-import { uniqueEmployeeId } from "../utils/data";
+import { AddEmployeePage } from "../../pages/AddEmployeePage";
+import { test, expect } from "../../fixtures/pages.fixture";
+import { uniqueEmployeeId } from "../../utils/data";
 import path from "path";
-import { LoginPage } from "../pages/LoginPage";
-import { DashboardPage } from "../pages/DashboardPage";
-import { getEmpNumberFromUrl } from "../utils/data";
+import { LoginPage } from "../../pages/LoginPage";
+import { DashboardPage } from "../../pages/DashboardPage";
+import { getEmpNumberFromUrl } from "../../utils/data";
 import {
   requiredNameCases,
   maxLengthCases,
   loginDetailsCases,
-} from "../test-data/add-employee-data";
-import { ADMIN_USERNAME } from "../utils/env";
+} from "../../test-data/add-employee-data";
+import { ADMIN_USERNAME } from "../../utils/env";
 
 test.describe("PIM - Add Employee", () => {
   test.beforeEach(async ({ addEmployeePage }) => {
@@ -141,7 +141,7 @@ test.describe("PIM - Add Employee", () => {
     page,
     addEmployeePage,
   }) => {
-    const filePath = path.join(__dirname, "../test-data/files/avatar.jpg");
+    const filePath = path.join(__dirname, "../../test-data/files/avatar.jpg");
 
     await addEmployeePage.uploadProfileImage(filePath);
     await expect(addEmployeePage.profileImage).toHaveAttribute(
@@ -277,7 +277,7 @@ test.describe("PIM - Add Employee", () => {
     page,
     addEmployeePage,
   }) => {
-    const filePath = path.join(__dirname, "../test-data/files/avatar2.jpg");
+    const filePath = path.join(__dirname, "../../test-data/files/avatar2.jpg");
     await addEmployeePage.uploadProfileImage(filePath);
     await expect(
       addEmployeePage.page.getByText("Attachment Size Exceeded"),

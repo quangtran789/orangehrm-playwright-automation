@@ -35,18 +35,22 @@ I test **OrangeHRM**, an open-source HR system, with **Playwright** and **TypeSc
 - **CI with GitHub Actions:** tests run automatically on every push. CI starts a new OrangeHRM with Docker and a Playwright script installs it.
  
 ## Project structure
- 
+
 ```
 orangehrm-playwright/
-├── api/              # API helpers (create and delete employees)
-├── fixtures/         # Custom fixtures
-├── pages/            # Page Object classes
-├── test-data/        # Test data and files for upload
-├── .github/workflows/ # GitHub Actions workflow
-├── tests/            # Test files (*.spec.ts), login setup and install setup
-├── utils/            # Helper functions
-├── .env.example      # Example environment variables
-├── docker-compose.yml # OrangeHRM and database for local and CI
+├── .github/workflows/  # GitHub Actions workflow
+├── api/                # API helpers (create and delete employees)
+├── fixtures/           # Custom fixtures
+├── pages/              # Page Object classes
+├── test-data/          # Test data and files for upload
+├── tests/
+│   ├── setup/          # Install OrangeHRM (CI only) and login as Admin
+│   ├── auth/           # Login and logout tests
+│   ├── dashboard/      # Dashboard tests
+│   └── pim/            # Add Employee and Employee List tests
+├── utils/              # Helper functions
+├── .env.example        # Example environment variables
+├── docker-compose.yml  # OrangeHRM and database for local and CI
 └── playwright.config.ts
 ```
  
