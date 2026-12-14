@@ -4,17 +4,17 @@ services:
     ports:
       - "8080:80"
     depends_on:
-      - mariadb
-    restart: unless-stopped
-
+      mariadb:
+        condition: service_healthy
   mariadb:
     image: mariadb:11
     environment:
       MARIADB_ROOT_PASSWORD: root123
       MARIADB_DATABASE: orangehrm
-    volumes:
-      - db_data:/var/lib/mysql
-    restart: unless-stopped
-
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 volumes:
   db_data:
