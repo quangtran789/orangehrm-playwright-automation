@@ -11,7 +11,7 @@ export class EmployeeApi {
     lastName: string,
     employeeId: string = uniqueEmployeeId(),
   ): Promise<number> {
-    console.log("createEmployee:", { firstName, lastName, employeeId });
+    //console.log("createEmployee:", { firstName, lastName, employeeId });
     const response = await this.request.post(EMPLOYEES_URL, {
       data: {
         firstName,

@@ -372,34 +372,29 @@ test.describe("PIM - Add Employee", () => {
     await expect(employeeListPage.rowByEmployeeId(employeeId)).toHaveCount(0);
   });
   test(
-    "PIM30 - Tên có khoảng trắng đầu/cuối phải được cắt bỏ @bug", // thêm @bug vào tên
-    {
-      annotation: {
-        // thêm khối này
-        type: "issue",
-        description:
-          "https://github.com/quangtran789/orangehrm-playwright-automation/issues/2",
-      },
+  "PIM30: Tên có khoảng trắng đầu/cuối phải được cắt bỏ",
+  {
+    tag: "@bug",
+    annotation: {
+      type: "issue",
+      description:
+        "https://github.com/quangtran789/orangehrm-playwright-automation/issues/2",
     },
-    async ({
-      page,
-      addEmployeePage,
-      personalDetailsPage,
-      employeesToDelete,
-    }) => {
-      test.fail();
-      const trimmedName = `Auto${Date.now()}`;
-      const nameWithSpaces = ` ${trimmedName}   `;
+  },
+  async ({ page, addEmployeePage, personalDetailsPage, employeesToDelete }) => {
+    test.fail(true, "Known bug #2: tên không được cắt bỏ khoảng trắng đầu/cuối");
+    const trimmedName = `Auto${Date.now()}`;
+    const nameWithSpaces = ` ${trimmedName}   `;
 
-      await addEmployeePage.addEmployee(nameWithSpaces, "Tester");
+    await addEmployeePage.addEmployee(nameWithSpaces, "Tester");
 
-      await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
+    await expect(page).toHaveURL(/viewPersonalDetails\/empNumber\/\d+/);
 
-      employeesToDelete.push(getEmpNumberFromUrl(page.url()));
+    employeesToDelete.push(getEmpNumberFromUrl(page.url()));
 
-      await expect(personalDetailsPage.firstNameInput).toHaveValue(trimmedName);
-    },
-  );
+    await expect(personalDetailsPage.firstNameInput).toHaveValue(trimmedName);
+  },
+);
   test("PIM31: Tên nhân viên chứa mã script không bị thực thi (XSS)", async ({
     page,
     addEmployeePage,

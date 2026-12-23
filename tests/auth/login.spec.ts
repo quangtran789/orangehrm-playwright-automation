@@ -73,14 +73,25 @@ test.describe("Login", () => {
     await loginPage.passwordInput.fill(ADMIN_PASSWORD);
     await expect(loginPage.passwordInput).toHaveAttribute("type", "password");
   });
-  test("TC14: Đăng nhập thất bại khi username có ký tự unicode.", async ({
-    page,
-    loginPage,
-  }) => {
-    test.fail(true, "Known bug: username không phân biệt dấu (admìn = Admin)");
-    await loginPage.login("admìn", ADMIN_PASSWORD);
-    await expect(loginPage.errorMessage).toBeVisible();
-  });
+  test(
+    "TC14: Đăng nhập thất bại khi username có ký tự unicode.",
+    {
+      tag: "@bug",
+      annotation: {
+        type: "issue",
+        description:
+          "https://github.com/quangtran789/orangehrm-playwright-automation/issues/3",
+      },
+    },
+    async ({ loginPage }) => {
+      test.fail(
+        true,
+        "Known bug #3: username không phân biệt dấu (admìn = Admin)",
+      );
+      await loginPage.login("admìn", ADMIN_PASSWORD);
+      await expect(loginPage.errorMessage).toBeVisible();
+    },
+  );
 
   test("TC15: Đăng nhập bằng phím Enter", async ({
     page,
