@@ -171,9 +171,9 @@ test.describe("PIM - Employee List", async () => {
   }) => {
     const titleName = `Tester${Date.now()}`;
     const firstName = `Auto${Date.now()}`;
-    const lastName = 'Tester';
+    const lastName = "Tester";
 
-    const jobTitleId= await jobTitleApi.createJobTitle(titleName);
+    const jobTitleId = await jobTitleApi.createJobTitle(titleName);
     jobTitlesToDelete.push(jobTitleId);
 
     const empNumber = await employeeApi.createEmployee(firstName, lastName);
@@ -188,26 +188,54 @@ test.describe("PIM - Employee List", async () => {
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(titleName);
   });
-  test('EL10: Lọc theo Include: Past Employees Only', async({
+  test("EL10: Lọc theo Include: Past Employees Only", async ({
     employeeListPage,
     employeeApi,
     employeesToDelete,
-  })=>{
+  }) => {
     const firstName = `Auto${Date.now()}`;
 
-    const currentEmp = await employeeApi.createEmployee(firstName, 'Current');
+    const currentEmp = await employeeApi.createEmployee(firstName, "Current");
     employeesToDelete.push(currentEmp);
 
-    const pastEmp = await employeeApi.createEmployee(firstName, 'Past');
+    const pastEmp = await employeeApi.createEmployee(firstName, "Past");
     employeesToDelete.push(pastEmp);
     await employeeApi.terminateEmployee(pastEmp);
 
-    await employeeListPage.selectFilterOption("Include","Past Employees Only");
+    await employeeListPage.selectFilterOption("Include", "Past Employees Only");
     await employeeListPage.employeeNameInput.fill(firstName);
     await employeeListPage.searchButton.click();
 
     const rows = employeeListPage.tableRows;
-  await expect(rows.filter({ hasText: "Past" })).toHaveCount(1);
-  await expect(rows.filter({ hasText: "Current" })).toHaveCount(0);
-  })
+    await expect(rows.filter({ hasText: "Past" })).toHaveCount(1);
+    await expect(rows.filter({ hasText: "Current" })).toHaveCount(0);
+  });
+  test("EL20: Phân trang khi có hơn 50 bản ghi", async ({
+    page,
+    employeeListPage,
+    employeeApi,
+    employeesToDelete,
+  }) => {
+    test.setTimeout(90_000); // tạo 51 người mất thời gian hơn bình thường
+
+    const firstName = `Page${Date.now()}`;
+
+    // Tạo 51 nhân viên
+    for (let i = 1; i <= 51; i++) {
+      const lastName = `P${String(i).padStart(2, "0")}`; // P01, P02, ... P51
+      const empNumber = await employeeApi.createEmployee(firstName, lastName);
+      employeesToDelete.push(empNumber);
+    }
+
+    // Tìm theo tên chung
+    await employeeListPage.employeeNameInput.fill(firstName);
+    await employeeListPage.searchButton.click();
+
+    // Trang 1: 50 dòng
+    await expect(employeeListPage.tableRows).toHaveCount(50);
+
+    // Sang trang 2: 1 dòng
+    await page.getByRole("button", { name: "2" }).click();
+    await expect(employeeListPage.tableRows).toHaveCount(1);
+  });
 });
