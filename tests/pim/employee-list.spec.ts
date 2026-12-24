@@ -1,3 +1,4 @@
+import { EmployeeApi } from "./../../api/EmployeeApi";
 import { test, expect } from "../../fixtures/pages.fixture";
 import { uniqueEmployeeId } from "../../utils/data";
 
@@ -132,4 +133,81 @@ test.describe("PIM - Employee List", async () => {
     await expect(employeeListPage.tableRows).toHaveCount(0);
     expect(dialogAppeared).toBe(false);
   });
+  test("EL08: Lọc theo Employment Status", async ({
+    employeeApi,
+    employeeListPage,
+    employeesToDelete,
+    employmentStatusApi,
+    statusesToDelete,
+  }) => {
+    const statusName = `Status${Date.now()}`;
+    const firstName = `Auto${Date.now()}`;
+    const lastName = "Tester";
+
+    const statusId =
+      await employmentStatusApi.createEmploymentStatus(statusName);
+    statusesToDelete.push(statusId);
+
+    const empNumber = await employeeApi.createEmployee(firstName, lastName);
+    employeesToDelete.push(empNumber);
+
+    await employeeApi.setEmploymentStatus(empNumber, statusId);
+
+    await employeeListPage.goto();
+
+    await employeeListPage.selectFilterOption("Employment Status", statusName);
+    await employeeListPage.searchButton.click();
+
+    const row = employeeListPage.tableRows.filter({ hasText: firstName });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(statusName);
+  });
+  test("EL09: Lọc theo Job Title.", async ({
+    employeeApi,
+    employeeListPage,
+    employeesToDelete,
+    jobTitleApi,
+    jobTitlesToDelete,
+  }) => {
+    const titleName = `Tester${Date.now()}`;
+    const firstName = `Auto${Date.now()}`;
+    const lastName = 'Tester';
+
+    const jobTitleId= await jobTitleApi.createJobTitle(titleName);
+    jobTitlesToDelete.push(jobTitleId);
+
+    const empNumber = await employeeApi.createEmployee(firstName, lastName);
+    employeesToDelete.push(empNumber);
+
+    await employeeApi.setJobTitle(empNumber, jobTitleId);
+    await employeeListPage.goto();
+
+    await employeeListPage.selectFilterOption("Job Title", titleName);
+    await employeeListPage.searchButton.click();
+    const row = employeeListPage.tableRows.filter({ hasText: firstName });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(titleName);
+  });
+  test('EL10: Lọc theo Include: Past Employees Only', async({
+    employeeListPage,
+    employeeApi,
+    employeesToDelete,
+  })=>{
+    const firstName = `Auto${Date.now()}`;
+
+    const currentEmp = await employeeApi.createEmployee(firstName, 'Current');
+    employeesToDelete.push(currentEmp);
+
+    const pastEmp = await employeeApi.createEmployee(firstName, 'Past');
+    employeesToDelete.push(pastEmp);
+    await employeeApi.terminateEmployee(pastEmp);
+
+    await employeeListPage.selectFilterOption("Include","Past Employees Only");
+    await employeeListPage.employeeNameInput.fill(firstName);
+    await employeeListPage.searchButton.click();
+
+    const rows = employeeListPage.tableRows;
+  await expect(rows.filter({ hasText: "Past" })).toHaveCount(1);
+  await expect(rows.filter({ hasText: "Current" })).toHaveCount(0);
+  })
 });

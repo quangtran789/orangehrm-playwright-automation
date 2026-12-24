@@ -55,4 +55,8 @@ export class EmployeeListPage {
   filterByLabel(label: string): Locator {
     return this.page.locator(".oxd-input-group").filter({ hasText: label });
   }
+  async selectFilterOption(label: string, option: string){
+    await this.filterByLabel(label).locator('.oxd-select-text').click();
+    await this.page.getByRole("option", { name: option }).click();
+  }
 }
