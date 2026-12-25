@@ -11,7 +11,9 @@ export class EmployeeListPage {
   readonly addButton: Locator;
   readonly table: Locator;
   readonly noRecordsMessage: Locator;
-
+  readonly confirmDeleteButton: Locator;
+  readonly cancelDeleteButton: Locator;
+  readonly deleteSelectedButton: Locator;
   constructor(page: Page) {
     this.page = page;
     this.heading = page.getByRole("heading", { name: "Employee Information" });
@@ -30,6 +32,9 @@ export class EmployeeListPage {
     this.addButton = page.getByRole("button", { name: "Add" });
     this.table = page.locator(".oxd-table");
     this.noRecordsMessage = page.locator('span').filter({hasText:'No Records Found'});
+    this.confirmDeleteButton= page.getByRole('button', {name:'Yes, Delete'});
+    this.cancelDeleteButton= page.getByRole('button', {name:"No, Cancel"});
+    this.deleteSelectedButton = page.getByRole("button", { name: "Delete Selected" });
   }
   async goto() {
     await this.page.goto("/web/index.php/pim/viewEmployeeList");
@@ -58,5 +63,14 @@ export class EmployeeListPage {
   async selectFilterOption(label: string, option: string){
     await this.filterByLabel(label).locator('.oxd-select-text').click();
     await this.page.getByRole("option", { name: option }).click();
+  }
+  async clickDeleteInRow(name: string){
+    const row = this.tableRows.filter({hasText:name});
+    await row.locator(".bi-trash").click();
+  }
+
+  async checkRow(name:string){
+    const row = this.tableRows.filter({hasText: name});
+    await row.locator(".oxd-checkbox-input").click();
   }
 }

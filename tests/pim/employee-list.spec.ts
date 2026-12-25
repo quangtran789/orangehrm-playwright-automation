@@ -1,8 +1,9 @@
+import { EmployeeListPage } from "./../../pages/EmployeeListPage";
 import { EmployeeApi } from "./../../api/EmployeeApi";
 import { test, expect } from "../../fixtures/pages.fixture";
 import { uniqueEmployeeId } from "../../utils/data";
 
-test.describe("PIM - Employee List", async () => {
+test.describe("PIM - Employee List", () => {
   test.beforeEach(async ({ employeeListPage }) => {
     await employeeListPage.goto();
   });
@@ -237,5 +238,70 @@ test.describe("PIM - Employee List", async () => {
     // Sang trang 2: 1 dòng
     await page.getByRole("button", { name: "2" }).click();
     await expect(employeeListPage.tableRows).toHaveCount(1);
+  });
+  test("EL13: Xóa 1 nhân viên, chọn Yes: biến mất khỏi danh sách", async ({
+    page,
+    employeeListPage,
+    employeeApi,
+  }) => {
+    const firstName = `Auto${Date.now()}`;
+    const lastName = "Tester";
+
+    await employeeApi.createEmployee(firstName, lastName);
+
+    await employeeListPage.employeeNameInput.fill(firstName);
+    await employeeListPage.searchButton.click();
+
+    await employeeListPage.clickDeleteInRow(firstName);
+
+    await employeeListPage.confirmDeleteButton.click();
+    await expect(page.getByText("Successfully Deleted")).toBeVisible();
+
+    const row = employeeListPage.tableRows.filter({ hasText: firstName });
+    await expect(row).toHaveCount(0);
+  });
+  test("EL14: Bấm xóa, chọn No, Cancel: nhân viên vẫn còn", async ({
+    employeeListPage,
+    employeeApi,
+    employeesToDelete,
+  }) => {
+    const firstName = `Auto${Date.now()}`;
+    const lastName = "Tester";
+
+    const empNumber = await employeeApi.createEmployee(firstName, lastName);
+    employeesToDelete.push(empNumber);
+
+    await employeeListPage.employeeNameInput.fill(firstName);
+    await employeeListPage.searchButton.click();
+
+    await employeeListPage.clickDeleteInRow(firstName);
+
+    await employeeListPage.cancelDeleteButton.click();
+
+    const row = employeeListPage.tableRows.filter({ hasText: firstName });
+    await expect(row).toHaveCount(1);
+  });
+  test('EL15: Xóa nhiều nhân viên bằng checkbox + "Delete Selected"', async ({
+    page,
+    employeeListPage,
+    employeeApi,
+  }) => {
+    const firstName = `Auto${Date.now()}`;
+    await employeeApi.createEmployee(firstName, "one");
+    await employeeApi.createEmployee(firstName, "two");
+    
+    await employeeListPage.employeeNameInput.fill(firstName);
+    await employeeListPage.searchButton.click();
+
+    await employeeListPage.checkRow("one");
+    await employeeListPage.checkRow("two");
+    await expect(page.getByText("(2) Records Selected")).toBeVisible();
+    await employeeListPage.deleteSelectedButton.click();
+    await employeeListPage.confirmDeleteButton.click();
+
+    await expect(page.getByText("Successfully Deleted")).toBeVisible();
+    await expect(
+      employeeListPage.tableRows.filter({ hasText: firstName }),
+    ).toHaveCount(0);
   });
 });
